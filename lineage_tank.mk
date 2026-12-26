@@ -25,6 +25,13 @@ $(call inherit-product, device/motorola/tank/device.mk)
 # GApps
 WITH_GMS := true
 
+# AxionOS
+TARGET_DISABLE_EPPE := true
+AXION_MAINTAINER := FrogQmark
+AXION_PROCESSOR := Snapdragon_7_Gen_1_AE
+AXION_CAMERA_REAR_INFO := 50,13,10
+AXION_CAMERA_FRONT_INFO := 32
+
 # Inherit some common Lineage stuff.
 $(call inherit-product, vendor/lineage/config/common_full_phone.mk)
 
