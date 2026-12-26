@@ -14,5 +14,8 @@ ro.vendor.radio.imei.sv=27
 # SKU specific properties
 import /product/etc/hardware.sku.${ro.boot.hardware.sku}.prop
 
+# Material 3 Expressive
+is_expressive_design_enabled=true
+
 # SetupWizard
 ro.setupwizard.mode=DISABLED
