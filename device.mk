@@ -116,5 +116,13 @@ PRODUCT_PRODUCT_PROPERTIES += \
     setupwizard.feature.skip_sim_setup=true \
     setupwizard.feature.show_sim_setup=false
 
+# Moto Camera 3 permissions & public library config
+PRODUCT_COPY_FILES += \
+    $(LOCAL_PATH)/configs/motocam/com.motorola.camera3.adobe_scan.xml:$(TARGET_COPY_OUT_PRODUCT)/etc/permissions/com.motorola.camera3.adobe_scan.xml \
+    $(LOCAL_PATH)/configs/motocam/com.motorola.camera3.content.ai.xml:$(TARGET_COPY_OUT_PRODUCT)/etc/permissions/com.motorola.camera3.content.ai.xml \
+    $(LOCAL_PATH)/configs/motocam/com.motorola.camera3.lens.xml:$(TARGET_COPY_OUT_PRODUCT)/etc/permissions/com.motorola.camera3.lens.xml \
+    $(LOCAL_PATH)/configs/motocam/com.motorola.camera3.tank.xml:$(TARGET_COPY_OUT_PRODUCT)/etc/permissions/com.motorola.camera3.tank.xml \
+    $(LOCAL_PATH)/configs/motocam/public.libraries-moto.txt:$(TARGET_COPY_OUT_SYSTEM_EXT)/etc/public.libraries-moto.txt
+
 # Inherit from vendor blobs
 $(call inherit-product, vendor/motorola/tank/tank-vendor.mk)
