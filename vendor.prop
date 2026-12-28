@@ -19,6 +19,9 @@ vendor.display.foss.config_path=/vendor/etc/display/FOSSConfig.xml
 # Fingerprint
 ro.hardware.fingerprint=goodix
 
+# Haptics
+vendor.haptic.calibrate.done=1
+
 # NFC
 persist.vendor.nfc.st.multisim_fw_config=true
 
