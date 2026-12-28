@@ -124,5 +124,10 @@ PRODUCT_COPY_FILES += \
     $(LOCAL_PATH)/configs/motocam/com.motorola.camera3.tank.xml:$(TARGET_COPY_OUT_PRODUCT)/etc/permissions/com.motorola.camera3.tank.xml \
     $(LOCAL_PATH)/configs/motocam/public.libraries-moto.txt:$(TARGET_COPY_OUT_SYSTEM_EXT)/etc/public.libraries-moto.txt
 
+# Thermal configs (68W TurboPower fix)
+PRODUCT_COPY_FILES += \
+    $(LOCAL_PATH)/configs/thermal/thermal-engine-tank.conf:$(TARGET_COPY_OUT_VENDOR)/etc/thermal-engine-tank.conf \
+    $(LOCAL_PATH)/configs/thermal/thermal-engine-tank-fastc.conf:$(TARGET_COPY_OUT_VENDOR)/etc/thermal-engine-tank-fastc.conf
+
 # Inherit from vendor blobs
 $(call inherit-product, vendor/motorola/tank/tank-vendor.mk)
