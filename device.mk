@@ -96,6 +96,7 @@ ODM_MANIFEST_N_FILES := \
 
 # Package overrides
 PRODUCT_PACKAGES_REMOVE += \
+    Aperture \
     Seedvault
 
 # ADB Authorization & Root Access
