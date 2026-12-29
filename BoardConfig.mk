@@ -26,6 +26,10 @@ TARGET_BOOTLOADER_BOARD_NAME := tank
 TARGET_KERNEL_CONFIG += \
 	vendor/ext_config/moto-waipio-tank.config
 
+# Pass TARGET_PRODUCT to audio-kernel Kbuild so machine_dlkm builds waipio-diwali-tank.o
+# (with aw882xx smart PAs) instead of falling back to waipio.o (msm-stub-rx).
+TARGET_KERNEL_ADDITIONAL_FLAGS += TARGET_PRODUCT=$(TARGET_PRODUCT)
+
 # Partitions
 BOARD_MOT_DP_GROUP_SIZE := 9038725120 # ( BOARD_SUPER_PARTITION_SIZE - 4MB )
 BOARD_SUPER_PARTITION_SIZE := 9042919424
