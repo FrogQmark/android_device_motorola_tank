@@ -1,7 +1,7 @@
 diff --git a/services/core/java/com/android/server/am/BatteryStatsService.java b/services/core/java/com/android/server/am/BatteryStatsService.java
 --- a/services/core/java/com/android/server/am/BatteryStatsService.java
 +++ b/services/core/java/com/android/server/am/BatteryStatsService.java
-@@ -1329,6 +1329,12 @@ public final class BatteryStatsService extends IBatteryStats.Stub
+@@ -1329,7 +1329,88 @@ public final class BatteryStatsService extends IBatteryStats.Stub
  
      public long computeChargeTimeRemaining() {
 +        long motoTimeMs = computeMotoChargeTimeRemainingMs();
@@ -93,7 +93,7 @@ diff --git a/services/core/java/com/android/server/am/BatteryStatsService.java b
 diff --git a/packages/SystemUI/src/com/android/systemui/statusbar/KeyguardIndicationController.java b/packages/SystemUI/src/com/android/systemui/statusbar/KeyguardIndicationController.java
 --- a/packages/SystemUI/src/com/android/systemui/statusbar/KeyguardIndicationController.java
 +++ b/packages/SystemUI/src/com/android/systemui/statusbar/KeyguardIndicationController.java
-@@ -1488,12 +1488,52 @@ public class KeyguardIndicationController {
+@@ -1488,11 +1488,57 @@ public class KeyguardIndicationController {
          if (hasChargingTime) {
              String chargingTimeFormatted = Formatter.formatShortElapsedTimeRoundingUpToMinutes(
                      mContext, mChargingTimeRemaining);

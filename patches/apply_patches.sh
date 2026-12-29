@@ -20,6 +20,7 @@ apply_one() {
         echo "[DONE] $rel"
     else
         echo "[FAIL] $rel (conflict - check manually)"
+        exit 1
     fi
 }
 
