@@ -129,5 +129,13 @@ PRODUCT_COPY_FILES += \
     $(LOCAL_PATH)/configs/thermal/thermal-engine-tank.conf:$(TARGET_COPY_OUT_VENDOR)/etc/thermal-engine-tank.conf \
     $(LOCAL_PATH)/configs/thermal/thermal-engine-tank-fastc.conf:$(TARGET_COPY_OUT_VENDOR)/etc/thermal-engine-tank-fastc.conf
 
+# Sensor configs (gyrofix: eliminate EXT4 readdir race on sns_amd/sns_tilt & add icm4x6xx temp attr)
+PRODUCT_COPY_FILES += \
+    $(LOCAL_PATH)/configs/sensors/diwali_default_sensors.json:$(TARGET_COPY_OUT_VENDOR)/etc/sensors/config/diwali_default_sensors.json \
+    $(LOCAL_PATH)/configs/sensors/sns_amd_sw_disabled.json:$(TARGET_COPY_OUT_VENDOR)/etc/sensors/config/sns_amd_sw_disabled.json \
+    $(LOCAL_PATH)/configs/sensors/sns_amd_sw_enabled.json:$(TARGET_COPY_OUT_VENDOR)/etc/sensors/config/sns_amd_sw_enabled.json \
+    $(LOCAL_PATH)/configs/sensors/sns_tilt_sw_disabled.json:$(TARGET_COPY_OUT_VENDOR)/etc/sensors/config/sns_tilt_sw_disabled.json \
+    $(LOCAL_PATH)/configs/sensors/sns_tilt_sw_enabled.json:$(TARGET_COPY_OUT_VENDOR)/etc/sensors/config/sns_tilt_sw_enabled.json
+
 # Inherit from vendor blobs
 $(call inherit-product, vendor/motorola/tank/tank-vendor.mk)
