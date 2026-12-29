@@ -1,0 +1,29 @@
+diff --git a/arch/arm64/boot/dts/vendor b/arch/arm64/boot/dts/vendor
+index 5d97c1f7c..32e04c74e 120000
+--- a/arch/arm64/boot/dts/vendor
++++ b/arch/arm64/boot/dts/vendor
+@@ -1 +1 @@
+-../../../../../sm7435-devicetrees
+\ No newline at end of file
++../../../../../sm7450-devicetrees
+\ No newline at end of file
+diff --git a/drivers/Makefile b/drivers/Makefile
+index 54e8d2fe7..4e218bf03 100644
+--- a/drivers/Makefile
++++ b/drivers/Makefile
+@@ -189,4 +189,5 @@ obj-$(CONFIG_GNSS)		+= gnss/
+ obj-$(CONFIG_INTERCONNECT)	+= interconnect/
+ obj-$(CONFIG_COUNTER)		+= counter/
+ obj-$(CONFIG_MOST)		+= most/
+-obj-$(CONFIG_KSU)		+= kernelsu/
++
++obj-$(CONFIG_KSU) += kernelsu/
+diff --git a/drivers/kernelsu b/drivers/kernelsu
+index b32a3654a..9e51d0d62 120000
+--- a/drivers/kernelsu
++++ b/drivers/kernelsu
+@@ -1 +1 @@
+-../KernelSU-Next/kernel
+\ No newline at end of file
++../KernelSU/kernel
+\ No newline at end of file

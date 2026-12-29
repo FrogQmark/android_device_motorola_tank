@@ -1,0 +1,18 @@
+diff --git a/hal/inc/AudioDevice.h b/hal/inc/AudioDevice.h
+index db64a6b5..91078968 100644
+--- a/hal/inc/AudioDevice.h
++++ b/hal/inc/AudioDevice.h
+@@ -1,3 +1,4 @@
++#include <memory>
+ /*
+  * Copyright (c) 2019-2021, The Linux Foundation. All rights reserved.
+  *
+diff --git a/hal/inc/AudioStream.h b/hal/inc/AudioStream.h
+index 4586d64f..18db5f1b 100755
+--- a/hal/inc/AudioStream.h
++++ b/hal/inc/AudioStream.h
+@@ -1,3 +1,4 @@
++#include <memory>
+ /*
+  * Copyright (c) 2019-2021, The Linux Foundation. All rights reserved.
+  *

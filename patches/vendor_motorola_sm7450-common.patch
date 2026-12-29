@@ -1,0 +1,46 @@
+diff --git a/Android.bp b/Android.bp
+index 67e6f8b..4973647 100644
+--- a/Android.bp
++++ b/Android.bp
+@@ -15899,9 +15899,7 @@ cc_prebuilt_library_shared {
+                 "libwfdmminterface",
+                 "libmedia_helper",
+                 "libaudioclient",
+-                "libaudiofoundation",
+                 "audioclient-types-aidl-cpp",
+-                "android.media.audio.common.types-V5-cpp",
+                 "libwfdmmsrc_system",
+                 "libwfdavenhancements",
+                 "libhidlbase",
+@@ -16780,14 +16778,6 @@ android_app_import {
+     system_ext_specific: true,
+ }
+ 
+-dex_import {
+-    name: "WfdCommon",
+-    owner: "motorola",
+-    jars: [
+-        "proprietary/system/framework/WfdCommon.jar",
+-    ],
+-}
+-
+ dex_import {
+     name: "uimgbalibrary",
+     owner: "motorola",
+diff --git a/sm7450-common-vendor.mk b/sm7450-common-vendor.mk
+index ef4af48..f58002e 100644
+--- a/sm7450-common-vendor.mk
++++ b/sm7450-common-vendor.mk
+@@ -835,7 +835,6 @@ PRODUCT_PACKAGES += \
+     dpmserviceapp \
+     ims \
+     qcrilmsgtunnel \
+-    WfdCommon \
+     uimgbalibrary \
+     uimgbamanagerlibrary \
+     uimservicelibrary \
+@@ -965,4 +964,3 @@ PRODUCT_PACKAGES += \
+     vendor_lib64_libq3dtools_adreno_so
+ 
+ PRODUCT_BOOT_JARS += \
+-    WfdCommon

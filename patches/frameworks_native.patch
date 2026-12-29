@@ -1,0 +1,13 @@
+diff --git a/services/surfaceflinger/FrontEnd/LayerSnapshot.cpp b/services/surfaceflinger/FrontEnd/LayerSnapshot.cpp
+index f507c3d..d5d797a 100644
+--- a/services/surfaceflinger/FrontEnd/LayerSnapshot.cpp
++++ b/services/surfaceflinger/FrontEnd/LayerSnapshot.cpp
+@@ -598,7 +598,7 @@ void LayerSnapshot::merge(const RequestedLayerState& requested, bool forceUpdate
+             // TODO(b/505721421): Remove this check before ramping flag to nextfood
+             if (requested.bufferData && requested.bufferData->acquireFence &&
+                 requested.bufferData->acquireFence->getStatus() == Fence::Status::Unsignaled) {
+-                LOG_ALWAYS_FATAL("optimize_fence: fenceSignaled is true but fence is unsignaled!");
++                ALOGW("optimize_fence: fenceSignaled is true but fence is unsignaled!");
+             }
+             acquireFence = Fence::NO_FENCE;
+         } else {
