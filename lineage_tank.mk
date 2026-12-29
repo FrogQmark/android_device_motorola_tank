@@ -31,6 +31,11 @@ EVO_BUILD_TYPE := Unofficial
 # Inherit some common Lineage stuff.
 $(call inherit-product, vendor/lineage/config/common_full_phone.mk)
 
+# Remove Lineage Aperture camera (replaced by MotoCam 4)
+PRODUCT_PACKAGES_REMOVE += \
+    Aperture \
+    ApertureFrameworksBaseOverlay
+
 PRODUCT_NAME := lineage_tank
 PRODUCT_DEVICE := tank
 PRODUCT_MANUFACTURER := motorola
