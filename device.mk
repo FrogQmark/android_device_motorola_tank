@@ -116,7 +116,10 @@ PRODUCT_PRODUCT_PROPERTIES += \
     setupwizard.feature.skip_sim_setup=true \
     setupwizard.feature.show_sim_setup=false
 
-# Moto Camera 3 permissions & public library config
+# Moto Camera 3 permissions, public library config, and postproc HIDL client lib
+PRODUCT_PACKAGES += \
+    vendor.qti.hardware.camera.postproc@1.0
+
 PRODUCT_COPY_FILES += \
     $(LOCAL_PATH)/configs/motocam/com.motorola.camera3.adobe_scan.xml:$(TARGET_COPY_OUT_PRODUCT)/etc/permissions/com.motorola.camera3.adobe_scan.xml \
     $(LOCAL_PATH)/configs/motocam/com.motorola.camera3.content.ai.xml:$(TARGET_COPY_OUT_PRODUCT)/etc/permissions/com.motorola.camera3.content.ai.xml \
