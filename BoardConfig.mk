@@ -47,5 +47,8 @@ VENDOR_SECURITY_PATCH := $(BOOT_SECURITY_PATCH)
 BOARD_AVB_ROLLBACK_INDEX := 22
 BOARD_AVB_VBMETA_SYSTEM_ROLLBACK_INDEX := 22
 
+# Allow prebuilt ELF/Hexagon DSP blobs in PRODUCT_COPY_FILES (MotoCam postproc/QNN/adsp skels)
+BUILD_BROKEN_ELF_PREBUILT_PRODUCT_COPY_FILES := true
+
 # inherit from the proprietary version
 include vendor/motorola/tank/BoardConfigVendor.mk
