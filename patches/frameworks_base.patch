@@ -1,7 +1,72 @@
+diff --git a/packages/SystemUI/src/com/android/systemui/statusbar/KeyguardIndicationController.java b/packages/SystemUI/src/com/android/systemui/statusbar/KeyguardIndicationController.java
+index 1f486c148..a2f3bf77a 100644
+--- a/packages/SystemUI/src/com/android/systemui/statusbar/KeyguardIndicationController.java
++++ b/packages/SystemUI/src/com/android/systemui/statusbar/KeyguardIndicationController.java
+@@ -1491,10 +1491,56 @@ public class KeyguardIndicationController {
+                     mContext, mChargingTimeRemaining);
+             String chargingText = mContext.getResources().getString(chargingId, chargingTimeFormatted,
+                     percentage);
+-            return chargingText + batteryInfo;
++            return applyMotoTurboLabel(chargingText) + batteryInfo;
+         } else {
+             String chargingText =  mContext.getResources().getString(chargingId, percentage);
+-            return chargingText + batteryInfo;
++            return applyMotoTurboLabel(chargingText) + batteryInfo;
++        }
++    }
++
++    private String applyMotoTurboLabel(String original) {
++        if (!mPowerPluggedInWired || mPowerCharged) {
++            return original;
++        }
++        String rate = readMotoSysfs("/sys/class/power_supply/battery/charge_rate");
++        String label = null;
++        if ("Hyper".equalsIgnoreCase(rate)) {
++            long pdPmaxMw = 68_000L;
++            try {
++                pdPmaxMw = Long.parseLong(readMotoSysfs("/sys/devices/platform/soc/soc:mmi,charger/pd_pmax"));
++            } catch (Throwable ignored) {}
++            long watts = pdPmaxMw >= 10_000L ? (pdPmaxMw / 1000L) : 68L;
++            label = watts + "W TurboCharging";
++        } else if ("Turbo_30W".equalsIgnoreCase(rate)) {
++            label = "30W TurboCharging";
++        } else if ("Turbo".equalsIgnoreCase(rate)) {
++            label = "TurboCharging";
++        }
++        if (label == null) {
++            return original;
++        }
++        String[] candidates = {
++            "Carregamento r\u00e1pido", "Carregamento R\u00e1pido", "Carregamento Turbo",
++            "Carregando rapidamente", "Carregando Rapidamente", "Carregando lentamente",
++            "Carregamento lento", "Cargando r\u00e1pidamente", "Cargando rapidamente",
++            "Cargando lentamente", "Charging rapidly", "Charging slowly",
++            "Turbo Charging", "Fast charging", "Slow charging",
++            "Carga r\u00e1pida", "Carga lenta", "Carregando", "Charging"
++        };
++        for (String c : candidates) {
++            if (original.contains(c)) {
++                return original.replace(c, label);
++            }
++        }
++        return label + " \u2022 " + original;
++    }
++
++    private static String readMotoSysfs(String path) {
++        try (java.io.BufferedReader br = new java.io.BufferedReader(new java.io.FileReader(path))) {
++            String line = br.readLine();
++            return line != null ? line.trim() : "";
++        } catch (Throwable ignored) {
++            return "";
+         }
+     }
+ 
 diff --git a/services/core/java/com/android/server/am/BatteryStatsService.java b/services/core/java/com/android/server/am/BatteryStatsService.java
+index f412980f7..24a51a7fb 100644
 --- a/services/core/java/com/android/server/am/BatteryStatsService.java
 +++ b/services/core/java/com/android/server/am/BatteryStatsService.java
-@@ -1329,7 +1329,88 @@ public final class BatteryStatsService extends IBatteryStats.Stub
+@@ -1328,12 +1328,93 @@ public final class BatteryStatsService extends IBatteryStats.Stub
+     @Override
      @RequiresNoPermission
      public long computeChargeTimeRemaining() {
 +        long motoTimeMs = computeMotoChargeTimeRemainingMs();
@@ -13,7 +78,7 @@ diff --git a/services/core/java/com/android/server/am/BatteryStatsService.java b
              return time >= 0 ? (time/1000) : time;
          }
      }
-+
+ 
 +    private static double sMotoSmoothedCurrentUa = 0.0;
 +    private static String sMotoLastChargeRate = "";
 +
@@ -90,66 +155,7 @@ diff --git a/services/core/java/com/android/server/am/BatteryStatsService.java b
 +            return fallback;
 +        }
 +    }
-diff --git a/packages/SystemUI/src/com/android/systemui/statusbar/KeyguardIndicationController.java b/packages/SystemUI/src/com/android/systemui/statusbar/KeyguardIndicationController.java
---- a/packages/SystemUI/src/com/android/systemui/statusbar/KeyguardIndicationController.java
-+++ b/packages/SystemUI/src/com/android/systemui/statusbar/KeyguardIndicationController.java
-@@ -1489,11 +1489,57 @@ public class KeyguardIndicationController {
-         if (hasChargingTime) {
-             String chargingTimeFormatted = Formatter.formatShortElapsedTimeRoundingUpToMinutes(
-                     mContext, mChargingTimeRemaining);
-             String chargingText = mContext.getResources().getString(chargingId, chargingTimeFormatted,
-                     percentage);
--            return chargingText + batteryInfo;
-+            return applyMotoTurboLabel(chargingText) + batteryInfo;
-         } else {
-             String chargingText =  mContext.getResources().getString(chargingId, percentage);
--            return chargingText + batteryInfo;
-+            return applyMotoTurboLabel(chargingText) + batteryInfo;
-         }
-     }
 +
-+    private String applyMotoTurboLabel(String original) {
-+        if (!mPowerPluggedInWired || mPowerCharged) {
-+            return original;
-+        }
-+        String rate = readMotoSysfs("/sys/class/power_supply/battery/charge_rate");
-+        String label = null;
-+        if ("Hyper".equalsIgnoreCase(rate)) {
-+            long pdPmaxMw = 68_000L;
-+            try {
-+                pdPmaxMw = Long.parseLong(readMotoSysfs("/sys/devices/platform/soc/soc:mmi,charger/pd_pmax"));
-+            } catch (Throwable ignored) {}
-+            long watts = pdPmaxMw >= 10_000L ? (pdPmaxMw / 1000L) : 68L;
-+            label = watts + "W TurboCharging";
-+        } else if ("Turbo_30W".equalsIgnoreCase(rate)) {
-+            label = "30W TurboCharging";
-+        } else if ("Turbo".equalsIgnoreCase(rate)) {
-+            label = "TurboCharging";
-+        }
-+        if (label == null) {
-+            return original;
-+        }
-+        String[] candidates = {
-+            "Carregamento r\u00e1pido", "Carregamento R\u00e1pido", "Carregamento Turbo",
-+            "Carregando rapidamente", "Carregando Rapidamente", "Carregando lentamente",
-+            "Carregamento lento", "Cargando r\u00e1pidamente", "Cargando rapidamente",
-+            "Cargando lentamente", "Charging rapidly", "Charging slowly",
-+            "Turbo Charging", "Fast charging", "Slow charging",
-+            "Carga r\u00e1pida", "Carga lenta", "Carregando", "Charging"
-+        };
-+        for (String c : candidates) {
-+            if (original.contains(c)) {
-+                return original.replace(c, label);
-+            }
-+        }
-+        return label + " \u2022 " + original;
-+    }
-+
-+    private static String readMotoSysfs(String path) {
-+        try (java.io.BufferedReader br = new java.io.BufferedReader(new java.io.FileReader(path))) {
-+            String line = br.readLine();
-+            return line != null ? line.trim() : "";
-+        } catch (Throwable ignored) {
-+            return "";
-+        }
-+    }
+     @Override
+     @EnforcePermission(BATTERY_STATS)
+     public long computeBatteryScreenOffRealtimeMs() {

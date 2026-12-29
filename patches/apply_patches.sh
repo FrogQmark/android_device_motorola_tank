@@ -33,3 +33,4 @@ apply_one "hardware/qcom-caf/sm8450/audio/pal" "$PATCH_DIR/hardware_qcom-caf_sm8
 apply_one "hardware/qcom-caf/sm8450/audio/primary-hal" "$PATCH_DIR/hardware_qcom-caf_sm8450_audio_primary-hal.patch"
 apply_one "vendor/motorola/sm7450-common"      "$PATCH_DIR/vendor_motorola_sm7450-common.patch"
 apply_one "kernel/motorola/sm7450"             "$PATCH_DIR/kernel_motorola_sm7450.patch"
+apply_one "kernel/motorola/sm7450-modules"     "$PATCH_DIR/kernel_motorola_sm7450-modules.patch"

@@ -1,0 +1,16 @@
+diff --git a/qcom/opensource/audio-kernel/asoc/codecs/msm_stub.c b/qcom/opensource/audio-kernel/asoc/codecs/msm_stub.c
+index cf91f2a..e177da5 100644
+--- a/qcom/opensource/audio-kernel/asoc/codecs/msm_stub.c
++++ b/qcom/opensource/audio-kernel/asoc/codecs/msm_stub.c
+@@ -20,7 +20,10 @@ static struct snd_soc_dai_driver msm_stub_dais[] = {
+ 			.channels_min = 1,
+ 			.channels_max = 8,
+ 			.rates = SNDRV_PCM_RATE_8000_48000,
+-			.formats = SNDRV_PCM_FMTBIT_S16_LE,
++			.formats = (SNDRV_PCM_FMTBIT_S16_LE |
++				    SNDRV_PCM_FMTBIT_S24_LE |
++				    SNDRV_PCM_FMTBIT_S24_3LE |
++				    SNDRV_PCM_FMTBIT_S32_LE),
+ 		},
+ 	},
+ 	{
