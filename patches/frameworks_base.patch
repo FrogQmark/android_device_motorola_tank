@@ -1,0 +1,155 @@
+diff --git a/services/core/java/com/android/server/am/BatteryStatsService.java b/services/core/java/com/android/server/am/BatteryStatsService.java
+--- a/services/core/java/com/android/server/am/BatteryStatsService.java
++++ b/services/core/java/com/android/server/am/BatteryStatsService.java
+@@ -1329,6 +1329,12 @@ public final class BatteryStatsService extends IBatteryStats.Stub
+ 
+     public long computeChargeTimeRemaining() {
++        long motoTimeMs = computeMotoChargeTimeRemainingMs();
++        if (motoTimeMs >= 0) {
++            return motoTimeMs;
++        }
+         synchronized (mStats) {
+             long time = mStats.computeChargeTimeRemaining(mClock.elapsedRealtime());
+             return time >= 0 ? (time/1000) : time;
+         }
+     }
++
++    private static double sMotoSmoothedCurrentUa = 0.0;
++    private static String sMotoLastChargeRate = "";
++
++    private static synchronized long computeMotoChargeTimeRemainingMs() {
++        String status = readMotoSysfs("/sys/class/power_supply/battery/status");
++        if ("Full".equalsIgnoreCase(status)) {
++            sMotoSmoothedCurrentUa = 0.0;
++            return 0L;
++        }
++        if (!"Charging".equalsIgnoreCase(status)) {
++            sMotoSmoothedCurrentUa = 0.0;
++            sMotoLastChargeRate = "";
++            return -1L;
++        }
++        long chargeFull = readMotoSysfsLong("/sys/class/power_supply/battery/charge_full", 4_345_000L);
++        if (chargeFull <= 0) chargeFull = 4_345_000L;
++        long chargeCounter = readMotoSysfsLong("/sys/class/power_supply/battery/charge_counter", -1L);
++        long capacity = readMotoSysfsLong("/sys/class/power_supply/battery/capacity", -1L);
++        long remainingUah = (chargeCounter > 0 && chargeCounter <= chargeFull)
++                ? (chargeFull - chargeCounter)
++                : (capacity >= 0 ? Math.round(chargeFull * Math.max(0L, 100L - capacity) / 100.0) : -1L);
++        if (remainingUah < 0) return -1L;
++        if (remainingUah == 0 || capacity >= 100) return 0L;
++
++        String chargeRate = readMotoSysfs("/sys/class/power_supply/battery/charge_rate");
++        if (!chargeRate.equals(sMotoLastChargeRate)) {
++            sMotoSmoothedCurrentUa = 0.0;
++            sMotoLastChargeRate = chargeRate;
++        }
++        long rawCurrentUa = Math.abs(readMotoSysfsLong("/sys/class/power_supply/battery/current_now", 0L));
++        double effectiveUa;
++        if (rawCurrentUa >= 250_000L) {
++            if (sMotoSmoothedCurrentUa <= 0.0 || Math.abs(rawCurrentUa - sMotoSmoothedCurrentUa) > 2_500_000.0) {
++                sMotoSmoothedCurrentUa = rawCurrentUa;
++            } else {
++                sMotoSmoothedCurrentUa = 0.35 * rawCurrentUa + 0.65 * sMotoSmoothedCurrentUa;
++            }
++            effectiveUa = sMotoSmoothedCurrentUa;
++        } else if (sMotoSmoothedCurrentUa > 0.0) {
++            effectiveUa = sMotoSmoothedCurrentUa;
++        } else if ("Hyper".equalsIgnoreCase(chargeRate)) {
++            effectiveUa = 4_500_000.0;
++        } else if ("Turbo_30W".equalsIgnoreCase(chargeRate)) {
++            effectiveUa = 3_000_000.0;
++        } else if ("Turbo".equalsIgnoreCase(chargeRate)) {
++            effectiveUa = 2_200_000.0;
++        } else {
++            effectiveUa = 1_200_000.0;
++        }
++        long cvThresholdUah = Math.round(chargeFull * 0.80);
++        long currentUah = chargeFull - remainingUah;
++        long ccUah = Math.max(0L, Math.min(remainingUah, cvThresholdUah - currentUah));
++        long cvUah = remainingUah - ccUah;
++        double cvAvgUa = Math.max(300_000.0, Math.min(effectiveUa * 0.75, 2_200_000.0));
++        long ms = Math.round(((ccUah / effectiveUa) + (cvUah / cvAvgUa)) * 3_600_000.0);
++        return Math.max(60_000L, Math.min(24L * 3_600_000L, ms));
++    }
++
++    private static String readMotoSysfs(String path) {
++        try (java.io.BufferedReader br = new java.io.BufferedReader(new java.io.FileReader(path))) {
++            String line = br.readLine();
++            return line != null ? line.trim() : "";
++        } catch (Throwable ignored) {
++            return "";
++        }
++    }
++
++    private static long readMotoSysfsLong(String path, long fallback) {
++        String s = readMotoSysfs(path);
++        if (s.isEmpty()) return fallback;
++        try {
++            return Long.parseLong(s);
++        } catch (NumberFormatException ignored) {
++            return fallback;
++        }
++    }
+diff --git a/packages/SystemUI/src/com/android/systemui/statusbar/KeyguardIndicationController.java b/packages/SystemUI/src/com/android/systemui/statusbar/KeyguardIndicationController.java
+--- a/packages/SystemUI/src/com/android/systemui/statusbar/KeyguardIndicationController.java
++++ b/packages/SystemUI/src/com/android/systemui/statusbar/KeyguardIndicationController.java
+@@ -1488,12 +1488,52 @@ public class KeyguardIndicationController {
+         if (hasChargingTime) {
+             String chargingTimeFormatted = Formatter.formatShortElapsedTimeRoundingUpToMinutes(
+                     mContext, mChargingTimeRemaining);
+             String chargingText = mContext.getResources().getString(chargingId, chargingTimeFormatted,
+                     percentage);
+-            return chargingText + batteryInfo;
++            return applyMotoTurboLabel(chargingText) + batteryInfo;
+         } else {
+             String chargingText =  mContext.getResources().getString(chargingId, percentage);
+-            return chargingText + batteryInfo;
++            return applyMotoTurboLabel(chargingText) + batteryInfo;
+         }
+     }
++
++    private String applyMotoTurboLabel(String original) {
++        if (!mPowerPluggedInWired || mPowerCharged) {
++            return original;
++        }
++        String rate = readMotoSysfs("/sys/class/power_supply/battery/charge_rate");
++        String label = null;
++        if ("Hyper".equalsIgnoreCase(rate)) {
++            long pdPmaxMw = 68_000L;
++            try {
++                pdPmaxMw = Long.parseLong(readMotoSysfs("/sys/devices/platform/soc/soc:mmi,charger/pd_pmax"));
++            } catch (Throwable ignored) {}
++            long watts = pdPmaxMw >= 10_000L ? (pdPmaxMw / 1000L) : 68L;
++            label = watts + "W TurboCharging";
++        } else if ("Turbo_30W".equalsIgnoreCase(rate)) {
++            label = "30W TurboCharging";
++        } else if ("Turbo".equalsIgnoreCase(rate)) {
++            label = "TurboCharging";
++        }
++        if (label == null) {
++            return original;
++        }
++        String[] candidates = {
++            "Carregamento r\u00e1pido", "Carregamento R\u00e1pido", "Carregamento Turbo",
++            "Carregando rapidamente", "Carregando Rapidamente", "Carregando lentamente",
++            "Carregamento lento", "Cargando r\u00e1pidamente", "Cargando rapidamente",
++            "Cargando lentamente", "Charging rapidly", "Charging slowly",
++            "Turbo Charging", "Fast charging", "Slow charging",
++            "Carga r\u00e1pida", "Carga lenta", "Carregando", "Charging"
++        };
++        for (String c : candidates) {
++            if (original.contains(c)) {
++                return original.replace(c, label);
++            }
++        }
++        return label + " \u2022 " + original;
++    }
++
++    private static String readMotoSysfs(String path) {
++        try (java.io.BufferedReader br = new java.io.BufferedReader(new java.io.FileReader(path))) {
++            String line = br.readLine();
++            return line != null ? line.trim() : "";
++        } catch (Throwable ignored) {
++            return "";
++        }
++    }

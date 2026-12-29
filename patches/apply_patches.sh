@@ -26,6 +26,7 @@ apply_one() {
 apply_one "packages/modules/Connectivity"      "$PATCH_DIR/packages_modules_Connectivity.patch"
 apply_one "system/netd"                        "$PATCH_DIR/system_netd.patch"
 apply_one "frameworks/native"                  "$PATCH_DIR/frameworks_native.patch"
+apply_one "frameworks/base"                    "$PATCH_DIR/frameworks_base.patch"
 apply_one "hardware/qcom-caf/sm8450/display"   "$PATCH_DIR/hardware_qcom-caf_sm8450_display.patch"
 apply_one "hardware/qcom-caf/sm8450/audio/pal" "$PATCH_DIR/hardware_qcom-caf_sm8450_audio_pal.patch"
 apply_one "hardware/qcom-caf/sm8450/audio/primary-hal" "$PATCH_DIR/hardware_qcom-caf_sm8450_audio_primary-hal.patch"
