@@ -1,3 +1,24 @@
+diff --git a/motorola/drivers/input/touchscreen/touchscreen_mmi/touchscreen_mmi_notif.c b/motorola/drivers/input/touchscreen/touchscreen_mmi/touchscreen_mmi_notif.c
+index 3e6abc3..c7ef38f 100644
+--- a/motorola/drivers/input/touchscreen/touchscreen_mmi/touchscreen_mmi_notif.c
++++ b/motorola/drivers/input/touchscreen/touchscreen_mmi/touchscreen_mmi_notif.c
+@@ -480,8 +480,15 @@ static void ts_mmi_worker_func(struct work_struct *w)
+ 				break;
+ 
+ 		case TS_MMI_SET_GESTURES:
+-			if (touch_cdev->touch_powered)
++			if (touch_cdev->touch_powered) {
++				if (atomic_read(&touch_cdev->touch_stopped) &&
++				    touch_cdev->pm_mode == TS_MMI_PM_DEEPSLEEP &&
++				    touch_cdev->gesture_mode_type != 0) {
++					ts_mmi_queued_resume(touch_cdev);
++					ts_mmi_queued_stop(touch_cdev);
++				}
+ 				break;
++			}
+ 
+ 			ts_mmi_queued_power_on(touch_cdev);
+ 			ts_mmi_queued_resume(touch_cdev);
 diff --git a/qcom/opensource/audio-kernel/asoc/codecs/msm_stub.c b/qcom/opensource/audio-kernel/asoc/codecs/msm_stub.c
 index cf91f2a..e177da5 100644
 --- a/qcom/opensource/audio-kernel/asoc/codecs/msm_stub.c
